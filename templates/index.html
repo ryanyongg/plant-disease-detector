@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Plant Disease Detection - Single Page</title>
+  <!-- Link to external CSS -->
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER & NAV ===== -->
+  <header class="site-header">
+    <nav class="nav-bar">
+      <div class="brand">Plant Disease Detection</div>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#ai-engine">AI Engine</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section id="home" class="hero-section">
+    <div class="hero-content">
+      <h1>Identify Plant Diseases with AI</h1>
+      <p>
+        Quickly detect diseases in fruits and vegetables using cutting-edge 
+        artificial intelligence. Reduce crop loss, protect your harvest, and 
+        increase yields with minimal effort.
+      </p>
+      <a href="#ai-engine" class="primary-btn">Get Started</a>
+    </div>
+  </section>
+
+  <!-- ===== FRUITS & VEGETABLES SECTION ===== -->
+  <section class="fruits-section">
+    <h2 class="section-title">Fruits &amp; Vegetables</h2>
+    <p class="section-description">
+      Our AI system currently supports disease detection for these crops.
+    </p>
+    <div class="grid-container">
+      <!-- Example squares -->
+      <div class="card">
+        <img src="/static/images/potato.jpg" alt="Potato" />
+        <h3>Potato Leaf</h3>
+      </div>
+      <div class="card">
+        <img src="/static/images/pepperbell.jpg" alt="Pepperbell" />
+        <h3>Pepperbell Leaf</h3>
+      </div>
+      <div class="card">
+        <img src="/static/images/tomato.jpg" alt="Tomato" />
+        <h3>Tomato Leaf</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== AI ENGINE SECTION ===== -->
+  <section id="ai-engine" class="ai-section">
+    <div class="info-box upload-box">
+      <h2>Try Our AI Engine</h2>
+      <!-- Clear usage steps -->
+      <ol class="usage-steps">
+        <li>Select a leaf image (JPEG or PNG) from your computer.</li>
+        <li>Check the preview below to confirm it’s the correct image.</li>
+        <li>Click “Analyze” to let our AI model diagnose your leaf.</li>
+      </ol>
+
+      <form id="upload-form" enctype="multipart/form-data">
+        <input type="file" name="file" accept="image/*" required />
+
+        <!-- Image Preview Container -->
+        <div id="image-preview-container" style="text-align: center;">
+          <img
+            id="image-preview"
+            alt="Image Preview"
+            style="display: none; max-width: 300px; margin: 1rem auto;"
+          />
+        </div>
+
+        <button id="analyze-btn" type="submit" class="primary-btn">Analyze</button>
+
+        <!-- Optional loading spinner or message -->
+        <div id="loading" style="display:none; margin-top: 1rem; color: #666;">
+          Analyzing... Please wait.
+        </div>
+      </form>
+
+      <!-- Where we show results -->
+      <p id="result" class="result-text"></p>
+      <p id="next-steps" class="result-text"></p>
+
+      <!-- Reset / Try Another Image Button -->
+      <button id="reset-btn" class="primary-btn" style="display:none; background-color: #ccc;">
+        Try Another Image
+      </button>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+      const form = document.getElementById("upload-form");
+      const fileInput = document.querySelector('input[type="file"]');
+      const analyzeBtn = document.getElementById("analyze-btn");
+      const resetBtn = document.getElementById("reset-btn");
+
+      const imagePreview = document.getElementById("image-preview");
+      const result = document.getElementById("result");
+      const nextSteps = document.getElementById("next-steps");
+      const loading = document.getElementById("loading");
+
+      // Show a preview as soon as a file is selected
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            imagePreview.src = e.target.result;
+            imagePreview.style.display = "block";
+          };
+          reader.readAsDataURL(file);
+        } else {
+          imagePreview.src = "";
+          imagePreview.style.display = "none";
+        }
+      });
+
+      // Analyze form submission
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        // Reset old texts
+        result.textContent = "";
+        nextSteps.textContent = "";
+
+        // Show loading message
+        loading.style.display = "block";
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "Analyzing...";
+
+        const formData = new FormData(form);
+        try {
+          const response = await fetch("/predict", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await response.json();
+
+          // Hide loading
+          loading.style.display = "none";
+          analyzeBtn.disabled = false;
+          analyzeBtn.textContent = "Analyze";
+
+          if (data.error) {
+            result.textContent = `Error: ${data.error}`;
+            result.style.color = "red";
+          } else {
+            // Show the result & confidence
+            result.textContent = `Prediction: ${data.prediction}`;
+
+            // Simple color-coding example:
+            if (data.prediction.toLowerCase().includes("healthy")) {
+              result.style.color = "green";
+            } else {
+              result.style.color = "red";
+            }
+
+            // Basic 'next step' suggestion:
+            if (data.prediction.toLowerCase().includes("healthy")) {
+              nextSteps.textContent = "Next steps: Keep monitoring your plant to maintain its healthy condition!";
+            } else {
+              nextSteps.textContent = "Next steps: Consider isolating or treating the affected leaves to prevent spread.";
+            }
+
+            // Show "Try Another" button
+            resetBtn.style.display = "inline-block";
+          }
+        } catch (err) {
+          loading.style.display = "none";
+          analyzeBtn.disabled = false;
+          analyzeBtn.textContent = "Analyze";
+
+          result.textContent = "Error: Unable to analyze the image.";
+          result.style.color = "red";
+        }
+      });
+
+      // Handle reset
+      resetBtn.addEventListener("click", () => {
+        // Clear file input
+        fileInput.value = null;
+        imagePreview.style.display = "none";
+
+        // Hide results & button
+        result.textContent = "";
+        nextSteps.textContent = "";
+        resetBtn.style.display = "none";
+      });
+    </script>
+    
+    <!-- Minimal "How It Works" Section -->
+    <div class="info-box">
+      <h2>How It Works</h2>
+      <p>
+        Our AI model is trained on thousands of leaf images. When you upload a photo, 
+        it analyzes the leaf’s color, texture, and shape to detect if there’s any sign 
+        of common plant diseases—or if it’s healthy.  
+        <strong>Early detection</strong> is key to preventing spread and reducing crop loss!
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT SECTION ===== -->
+  <section id="contact" class="contact-section">
+    <h2>Contact Us</h2>
+    <p>
+      We’re here to help you with plant disease detection and AI insights.
+    </p>
+    <div class="contact-details">
+      <br/>
+      <p>LinkedIn: <a href="https://www.linkedin.com/in/ryan-yong-5a49a0262/">https://www.linkedin.com/in/ryan-yong-5a49a0262/</a></p>
+      <p>GitHub: <a href="https://github.com/ryanyongg">github.com/ryanyongg</a></p>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <p class="footer-text">©️ 2025 Plant Disease Detection</p>
+    <p class="footer-text">
+      Created by Ng Xin, Ryan, Keagan, Edric — Students from AI &amp; Data Engineering
+    </p>
+  </footer>
+
+</body>
+</html>

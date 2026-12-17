@@ -1,0 +1,247 @@
+/* ========== GLOBAL STYLES ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  /* Soft teal accent reminiscent of Biomesense */
+  --accent-color: #3AAFA9; 
+  --text-color: #333;
+  --header-footer-bg: #fff;
+  --card-bg: #fff;
+  --body-bg: #fff;
+}
+
+html, body {
+  background-color: var(--body-bg);
+  color: var(--text-color);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent-color);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/* ========== HEADER & NAV ========== */
+.site-header {
+  background-color: var(--header-footer-bg);
+  border-bottom: 1px solid #ddd;
+  padding: 1rem;
+}
+.nav-bar {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  font-weight: bold;
+  font-size: 1.3rem;
+}
+.nav-links {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+}
+.nav-links li a {
+  font-weight: 500;
+  transition: color 0.2s ease-in-out;
+}
+.nav-links li a:hover {
+  color: #2a786f; /* Slightly darker teal on hover */
+}
+
+/* ========== HERO SECTION ========== */
+.hero-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 1rem;
+}
+.hero-content {
+  max-width: 700px;
+}
+.hero-content h1 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  color: var(--accent-color);
+}
+.hero-content p {
+  font-size: 1.1rem;
+  color: #555;
+  margin-bottom: 2rem;
+}
+.primary-btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background-color: var(--accent-color);
+  color: #fff;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: background-color 0.2s ease-in-out;
+}
+.primary-btn:hover {
+  background-color: #359b91; /* Darker teal */
+}
+
+/* ========== FRUITS SECTION ========== */
+.fruits-section {
+  max-width: 1100px;
+  margin: 2rem auto;
+  text-align: center;
+  padding: 0 1rem;
+}
+.fruits-section .section-title {
+  font-size: 1.8rem;
+  color: var(--accent-color);
+  margin-bottom: 0.5rem;
+}
+.fruits-section .section-description {
+  color: #555;
+  margin-bottom: 2rem;
+}
+
+/* Updated to display 3 columns for 3 items */
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 columns */
+  gap: 1.5rem;                           /* space between cards */
+  justify-items: center;                 /* center cards in each column */
+}
+
+/* Card styling */
+.card {
+  background-color: var(--card-bg);
+  border: 1px solid #eee;
+  border-radius: 4px;
+  text-align: center;
+  padding: 1rem;
+  width: 220px;        /* fixed card width so they're consistent */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+.card img {
+  width: 100%;         /* fill card width */
+  height: 200px;       /* force consistent height */
+  object-fit: cover;   /* fill the box, cropping if needed */
+  margin-bottom: 0.5rem;
+}
+.card h3 {
+  margin-top: 0.5rem;
+  color: #444;
+  font-weight: 600;
+}
+
+/* ========== AI SECTION ========== */
+.ai-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  max-width: 1100px;
+  margin: 2rem auto;
+  gap: 2rem;
+  padding: 0 1rem;
+}
+.info-box {
+  flex: 1 1 300px;
+  background-color: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  padding: 1.5rem;
+  min-width: 280px;
+}
+.info-box h2 {
+  font-size: 1.4rem;
+  color: var(--accent-color);
+  margin-bottom: 1rem;
+}
+.info-box p {
+  margin-bottom: 1rem;
+  color: #444;
+}
+.upload-box {
+  text-align: center;
+}
+
+/* ========== CUSTOM FILE INPUT BUTTON ========== */
+.upload-box input[type="file"] {
+  margin: 1rem 0;
+  border: 1px solid #ccc;
+  border-radius: 5px;  /* rounded edges around the text box */
+  padding: 0.4em;
+  color: #444;
+  background-color: #fff;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.upload-box input[type="file"]::file-selector-button {
+  background: var(--accent-color);
+  color: #fff;
+  border: none;
+  padding: 0.5em 1em;
+  margin-right: 0.5em;
+  border-radius: 5px;
+  cursor: pointer;
+}
+/* Fallback for older browsers */
+.upload-box input[type="file"]::-webkit-file-upload-button {
+  background: var(--accent-color);
+  color: #fff;
+  border: none;
+  padding: 0.5em 1em;
+  margin-right: 0.5em;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* ========== CONTACT SECTION ========== */
+.contact-section {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  text-align: center;
+}
+.contact-section h2 {
+  margin-bottom: 1rem;
+  color: var(--accent-color);
+}
+.contact-details {
+  margin-top: 2rem;
+}
+.contact-details p {
+  margin-bottom: 0.5rem;
+}
+
+/* ========== FOOTER ========== */
+.site-footer {
+  background-color: var(--header-footer-bg);
+  border-top: 1px solid #ddd;
+  padding: 1rem;
+  text-align: center;
+}
+.footer-text {
+  color: #999;
+  margin-bottom: 0.5rem;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+.ai-section {
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Make the grid 1 column on smaller screens if desired */
+.grid-container {
+  grid-template-columns: 1fr;
+}
+}

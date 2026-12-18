@@ -2,7 +2,7 @@
 
 A web app that identifies plant diseases from a photo of a leaf. Upload a picture of a pepper bell, potato or tomato leaf, and a deep learning model tells you which of 15 conditions it has (or whether it's healthy) and suggests a next step.
 
-Group project for the Diploma in AI & Data Engineering (Nanyang Polytechnic)
+Project for the Diploma in AI & Data Engineering (Nanyang Polytechnic)
 
 ---
 

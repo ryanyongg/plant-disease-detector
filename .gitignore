@@ -5,3 +5,4 @@ venv/
 .venv/
 uploads/
 *.h5
+*.keras

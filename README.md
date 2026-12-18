@@ -26,15 +26,15 @@ Plant diseases still destroy crops around the world and contribute to famine in 
 ```mermaid
 flowchart LR
     A[Leaf photo<br/>uploaded] --> B[HSV leaf<br/>segmentation]
-    B --> C[Resize to 256×256<br/>scale to 0–1]
-    C --> D[CNN model<br/>best_cnn_model.h5]
+    B --> C[Resize to 128×128<br/>scale to 0–1]
+    C --> D[CNN model<br/>best_cnn_model.keras]
     D --> E[Disease name<br/>shown on page]
 ```
 
 1. The user uploads a leaf image on the web page.
 2. Flask (`app.py`) segments the leaf in **HSV colour space**: it keeps green hues (`[25, 40, 40]` to `[85, 255, 255]`), cleans the mask with dilation and erosion, crops the largest contour and pads it to a square, which removes most of the background.
-3. The leaf is resized to **256×256** and the pixel values are scaled to 0–1.
-4. The trained model (`best_cnn_model.h5`) predicts one of 15 classes.
+3. The leaf is resized to **128×128** and the pixel values are scaled to 0–1.
+4. The trained model (`best_cnn_model.keras`) predicts one of 15 classes.
 5. Flask sends the result back as JSON and the page displays it with a suggested next step.
 
 ## Dataset
@@ -97,7 +97,7 @@ This indicates strong generalisation on unseen data.
 The training notebook, with all its outputs, is in [`notebook/plant4.ipynb`](notebook/plant4.ipynb).
 
 ## How we linked the model
-- **Model loading:** the trained CNN model (`best_cnn_model.h5`) is loaded into Flask at startup
+- **Model loading:** the trained CNN model (`best_cnn_model.keras`) is loaded into Flask at startup
 - **Image upload and processing:** users upload a leaf image through the web page, and Flask processes it with HSV segmentation, resizing and normalisation
 - **Model prediction:** the processed image is passed to the CNN model, which predicts the disease
 - **Returning the result:** Flask maps the prediction to the correct disease name and sends it back as JSON, and the web app shows the result and a suggested next step
@@ -107,14 +107,14 @@ The training notebook, with all its outputs, is in [`notebook/plant4.ipynb`](not
 
 Full step-by-step instructions with screenshots are in the [User Manual](docs/User_Manual.pdf).
 
-**You need:** Python 3.10–3.12, an internet connection to install the libraries, and the trained model file `best_cnn_model.h5`.
+**You need:** Python 3.10–3.12, an internet connection to install the libraries, and the trained model file `best_cnn_model.keras`.
 
-> **The trained model is not included in this repository.** Place `best_cnn_model.h5` in the same folder as `app.py` before running the app.
+> **The trained model is not included in this repository.** It's the `best_cnn_model.keras` file saved by `notebook/plant4.ipynb`. (The user manual in `docs/` mentions an older `best_cnn_model.h5`; the app now uses the `.keras` file.) Place `best_cnn_model.keras` in the same folder as `app.py` before running the app.
 
 ```bash
 git clone https://github.com/ryanyongg/plant-disease-detector.git
 cd plant-disease-detector
-# copy best_cnn_model.h5 into this folder
+# copy best_cnn_model.keras into this folder
 pip install -r requirements.txt
 python app.py
 ```
@@ -128,7 +128,7 @@ Then open **http://127.0.0.1:5000** in your browser, choose a leaf image (JPEG o
 | Problem | Fix |
 |---|---|
 | `No module named 'flask'` (or tensorflow, cv2) | Run `pip install -r requirements.txt` again |
-| Model file not found | Make sure `best_cnn_model.h5` is in the same folder as `app.py` |
+| Model file not found | Make sure `best_cnn_model.keras` is in the same folder as `app.py` |
 | `Address already in use` | Use another port: `PORT=5001 python app.py` (Windows: `set PORT=5001` then `python app.py`) |
 | Wrong or unexpected prediction | Use a clear photo of a single leaf on a plain background |
 

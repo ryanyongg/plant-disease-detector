@@ -1,6 +1,6 @@
 import os
 
-# The model was saved with Keras 2 (.h5). Newer TensorFlow versions ship Keras 3,
+# The model was saved with Keras 2 (HDF5 format). Newer TensorFlow versions ship Keras 3,
 # which can't load it, so use the Keras 2 package (tf_keras) instead.
 os.environ.setdefault("TF_USE_LEGACY_KERAS", "1")
 
@@ -19,7 +19,7 @@ app = Flask(__name__)
 # Make sure this directory structure exists on your machine:
 #   your_project/
 #       app.py
-#       best_cnn_model.h5
+#       best_cnn_model.keras
 #       templates/
 #           index.html
 #       static/
@@ -35,7 +35,7 @@ app = Flask(__name__)
 # 2. Load your model and define parameters
 # ----------------------------------------------------------------------------
 
-MODEL_PATH = 'best_cnn_model.h5'  # Path to your trained model
+MODEL_PATH = 'best_cnn_model.keras'  # Custom CNN trained in notebook/plant4.ipynb
 model = tf.keras.models.load_model(MODEL_PATH)
 
 # If the order matches your 'disease_types' from your training script:
@@ -50,7 +50,7 @@ disease_types = [
 # If your training script discovered them in a different order, adjust them here:
 # disease_types = [...]
 
-IMAGE_SIZE = 256  # Must match your training input size
+IMAGE_SIZE = 128  # Must match the training input size (plant4.ipynb uses 128x128)
 N_CHANNELS = 3
 
 # ----------------------------------------------------------------------------

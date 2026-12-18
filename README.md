@@ -39,7 +39,7 @@ flowchart LR
 
 ## Dataset
 
-[PlantVillage dataset](https://www.kaggle.com/datasets/emmarex/plantdisease) from Kaggle: leaf images of different diseases in **15 classes** across 3 plants.
+[PlantVillage dataset](https://www.kaggle.com/datasets/emmarex/plantdisease) from Kaggle: 20,639 leaf images of different diseases in **15 classes** across 3 plants.
 
 | Plant | Classes |
 |---|---|
@@ -51,8 +51,8 @@ flowchart LR
 
 ### Data and preprocessing
 - **HSV-based leaf segmentation:** leaves are segmented in HSV colour space to remove backgrounds, thresholding green hues (`[25, 40, 40]` → `[85, 255, 255]`) and cropping the largest contour
-- **Resizing and normalisation:** segmented leaves are resized to 256×256 and pixel values scaled to [0, 1] by dividing by 255
-- **Data split:** 80% training, 20% validation, with an optional separate test set for final checks
+- **Resizing and normalisation:** segmented leaves are resized to 128×128 and pixel values scaled to [0, 1] by dividing by 255 (our slides said 256×256, but the final training run used 128×128)
+- **Data split:** 80% training (16,511 images), 20% validation (4,128 images), with an optional separate test set for final checks
 
 ### CNN architecture
 - **Convolution blocks** with filters 32 → 64 → 128 → 256, each block being Conv → BatchNorm → MaxPool
@@ -63,19 +63,30 @@ flowchart LR
 
 ### Training methodology
 - **Data augmentation:** rotations, shifts, zooms and flips (Keras `ImageDataGenerator`)
+- **ModelCheckpoint** saves the model with the best validation accuracy
 - **Optimizer:** Adam (learning rate = 1e-4)
 - **ReduceLROnPlateau** lowers the learning rate if validation accuracy stalls
 - **EarlyStopping** halts training when there's no further improvement
-- Up to 50 epochs, batch size 32
+- Up to 50 epochs, batch size 32. EarlyStopping ended training at epoch 44 and restored the best weights from epoch 34
 
 ### Results
 
 | Metric | Value |
 |---|---|
-| Training accuracy | ~97% |
-| Validation accuracy | ~91% |
+| Training accuracy | ~97% (0.9703) |
+| Validation accuracy | ~91% (0.9135) |
+| Validation loss | 0.2839 |
 
 This indicates strong generalisation on unseen data.
+
+![Accuracy and loss curves](docs/accuracy_loss.png)
+
+<details>
+<summary>Confusion matrix</summary>
+
+![Confusion matrix](docs/confusion_matrix.png)
+
+</details>
 
 ### Key takeaways
 - **HSV segmentation** focuses the model on leaf features and improves consistency
@@ -83,7 +94,7 @@ This indicates strong generalisation on unseen data.
 - **Custom CNN architecture:** multiple conv blocks + dropout + batch norm give a good balance of accuracy and efficiency
 - **Callbacks and EarlyStopping** save training time and prevent overfitting
 
-The training notebook is in [`notebook/plant.ipynb`](notebook/plant.ipynb).
+The training notebook, with all its outputs, is in [`notebook/plant4.ipynb`](notebook/plant4.ipynb).
 
 ## How we linked the model
 - **Model loading:** the trained CNN model (`best_cnn_model.h5`) is loaded into Flask at startup
@@ -128,8 +139,8 @@ app.py                  Flask server: segmentation, preprocessing, prediction
 templates/index.html    Web page
 static/style.css        Styling
 static/images/          Images used on the page
-notebook/plant.ipynb    Model training notebook
-docs/                   User manual
+notebook/plant4.ipynb   Model training notebook
+docs/                   User manual and result charts
 requirements.txt        Python libraries
 ```
 
